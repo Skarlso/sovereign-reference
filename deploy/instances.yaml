@@ -1,0 +1,41 @@
+# deploy/instances.yaml
+---
+# PostgreSQL instance with production values
+apiVersion: kro.run/v1alpha1
+kind: SovereignPostgres
+metadata:
+  name: postgres-production
+  namespace: ocm-system
+spec:
+  releaseName: sovereign-postgres
+  namespace: sovereign-product
+  storage:
+    size: 10Gi
+    storageClass: "fast-ssd"
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+---
+# Notes instance with production values
+apiVersion: kro.run/v1alpha1
+kind: SovereignNotes
+metadata:
+  name: notes-production
+  namespace: ocm-system
+spec:
+  releaseName: sovereign-notes
+  namespace: sovereign-product
+  replicas: 3
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "200m"
+    limits:
+      memory: "256Mi"
+      cpu: "500m"
+  # Database connection injected via secret reference
+  databaseSecretRef: db-credentials

@@ -1,0 +1,25 @@
+replicaCount: 1
+
+image:
+  repository: sovereign-notes
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+postgres:
+  host: postgres
+  user: notes
+  password: notespass
+  database: notesdb
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi

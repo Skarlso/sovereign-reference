@@ -1,0 +1,114 @@
+# Taskfile.yml
+version: '3'
+
+vars:
+  VERSION: '{{.VERSION | default "1.0.0"}}'
+  CTF: transport-archive
+  OCM_REPO: ghcr.io/skarlso/reference-scenario
+
+tasks:
+  # Build the notes application
+  build:app:
+    dir: components/notes
+    cmds:
+      - docker buildx build
+          --platform linux/amd64,linux/arm64
+          -t acme.org/sovereign/notes:{{.VERSION}}
+          --load .
+
+  # Build all components into CTF
+  build:ctf:
+    cmds:
+      - rm -rf {{.CTF}}
+      - ocm add cv --create --file {{.CTF}}
+          --settings settings.yaml
+          components/notes/component-constructor.yaml
+      - ocm add cv --file {{.CTF}}
+          --settings settings.yaml
+          components/postgres/component-constructor.yaml
+      - ocm add cv --file {{.CTF}}
+          --settings settings.yaml
+          components/product/component-constructor.yaml
+
+  # Sign all components
+  sign:
+    deps: [build:ctf]
+    cmds:
+      - ocm sign componentversion
+          --signature acme-signature
+          --private-key keys/acme-private.pem
+          --recursive
+          {{.CTF}}//acme.org/sovereign/product:{{.VERSION}}
+
+  # Verify signatures
+  verify:
+    cmds:
+      - ocm verify componentversion
+          --signature acme-signature
+          --public-key keys/acme-public.pem
+          {{.CTF}}//acme.org/sovereign/product:{{.VERSION}}
+
+  # Push to registry
+  push:
+    deps: [sign]
+    cmds:
+      - ocm transfer ctf
+          --copy-resources
+          --enforce
+          --overwrite
+          {{.CTF}} {{.OCM_REPO}}
+
+  # Full build + sign + push
+  release:
+    deps: [push]
+
+  # Transfer to air-gap archive (with verification)
+  transfer:airgap:
+    cmds:
+      - ocm transfer cv
+          --recursive
+          --copy-resources
+          --verify acme-signature=keys/acme-public.pem
+          {{.OCM_REPO}}//acme.org/sovereign/product:{{.VERSION}}
+          ./airgap-archive
+
+  # Set up local kind cluster
+  cluster:create:
+    cmds:
+      - bash scripts/setup-airgapped-kind.sh
+
+  # Transfer archive to local registry
+  cluster:load:
+    cmds:
+      - ocm transfer ctf
+          --copy-resources
+          --enforce
+          --overwrite
+          ./airgap-archive
+          localhost:5001
+
+  # Deploy to cluster
+  cluster:deploy:
+    cmds:
+      - kubectl apply -f deploy/
+
+  # Full local demo
+  demo:
+    cmds:
+      - task: build:ctf
+      - task: sign
+      - task: transfer:airgap
+      - task: cluster:create
+      - task: cluster:load
+      - task: cluster:deploy
+      - task: verify:deployment
+
+  verify:deployment:
+    cmds:
+      - kubectl -n ocm-system wait --for=condition=Ready
+          component/sovereign-product --timeout=5m
+      - kubectl -n sovereign-product wait --for=condition=Available
+          deployment/notes --timeout=3m
+      - kubectl -n sovereign-product wait --for=condition=Ready
+          pod -l app=postgres --timeout=3m
+      - echo "✅ Deployment verified"

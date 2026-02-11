@@ -1,0 +1,49 @@
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: sovereign-postgres
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: SovereignPostgres
+    spec:
+      releaseName: string | default="sovereign-postgres"
+      namespace: string | default="sovereign-product"
+      storage:
+        size: string | default="1Gi"
+        storageClass: string | default=""
+  resources:
+    - id: ociRepository
+      template:
+        apiVersion: source.toolkit.fluxcd.io/v1beta2
+        kind: OCIRepository
+        metadata:
+          name: ${schema.spec.releaseName}
+          namespace: ${schema.spec.namespace}
+        spec:
+          interval: 10m
+          url: oci://${resourceChart.status.additional.registry}/${resourceChart.status.additional.repository}
+          ref:
+            tag: ${resourceChart.status.additional.tag}
+    - id: helmRelease
+      template:
+        apiVersion: helm.toolkit.fluxcd.io/v2
+        kind: HelmRelease
+        metadata:
+          name: ${schema.spec.releaseName}
+          namespace: ${schema.spec.namespace}
+        spec:
+          interval: 10m
+          chart:
+            spec:
+              chart: .
+              sourceRef:
+                kind: OCIRepository
+                name: ${ociRepository.metadata.name}
+          values:
+            image:
+              repository: ${resourceImage.status.additional.registry}/${resourceImage.status.additional.repository}
+              tag: ${resourceImage.status.additional.tag}
+            storage:
+              size: ${schema.spec.storage.size}
+              storageClass: ${schema.spec.storage.storageClass}

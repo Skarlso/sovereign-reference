@@ -1,0 +1,49 @@
+# Orchestrates deployment order: namespace -> postgres -> notes
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: sovereign-product
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: SovereignProduct
+    spec:
+      namespace: string | default="sovereign-product"
+      # Production overrides
+      notes:
+        replicas: integer | default=3
+      postgres:
+        storageSize: string | default="10Gi"
+        storageClass: string | default="fast-ssd"
+  resources:
+    # Deploy namespace first
+    - id: namespace
+      template:
+        apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: ${schema.spec.namespace}
+    # PostgreSQL instance (depends on namespace)
+    - id: postgres
+      template:
+        apiVersion: kro.run/v1alpha1
+        kind: SovereignPostgres
+        metadata:
+          name: postgres
+          namespace: ${namespace.metadata.name}
+        spec:
+          namespace: ${schema.spec.namespace}
+          storage:
+            size: ${schema.spec.postgres.storageSize}
+            storageClass: ${schema.spec.postgres.storageClass}
+    # Notes instance (depends on postgres)
+    - id: notes
+      template:
+        apiVersion: kro.run/v1alpha1
+        kind: SovereignNotes
+        metadata:
+          name: notes
+          namespace: ${namespace.metadata.name}
+        spec:
+          namespace: ${schema.spec.namespace}
+          replicas: ${schema.spec.notes.replicas}

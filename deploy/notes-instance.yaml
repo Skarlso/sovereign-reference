@@ -1,0 +1,10 @@
+# deploy/notes-instance.yaml
+apiVersion: kro.run/v1alpha1
+kind: SovereignNotes
+metadata:
+  name: notes-production
+  namespace: ocm-system
+spec:
+  releaseName: sovereign-notes
+  namespace: sovereign-product
+  replicas: 3

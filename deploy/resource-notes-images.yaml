@@ -1,0 +1,20 @@
+# deploy/resource-notes-image.yaml
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Resource
+metadata:
+  name: notes-image
+  namespace: ocm-system
+spec:
+  interval: 10m
+  componentRef:
+    name: sovereign-notes
+    namespace: ocm-system
+  resource:
+    byReference:
+      resource:
+        name: image
+  # Extract image components for use in RGD templates
+  additionalStatusFields:
+    registry: resource.access.imageReference.toOCI().registry
+    repository: resource.access.imageReference.toOCI().repository
+    tag: resource.access.imageReference.toOCI().tag

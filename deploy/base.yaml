@@ -1,0 +1,18 @@
+# namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sovereign-product
+---
+# db-credentials.yaml (template - actual password injected via ExternalSecrets or sealed-secrets)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials
+  namespace: sovereign-product
+type: Opaque
+stringData:
+  POSTGRES_USER: notes
+  POSTGRES_PASSWORD: "${DB_PASSWORD}"  # Injected at deploy time
+  POSTGRES_DB: notes
+  DATABASE_URL: "postgres://notes:${DB_PASSWORD}@postgres.sovereign-product.svc:5432/notes?sslmode=disable"

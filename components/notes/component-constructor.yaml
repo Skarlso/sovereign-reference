@@ -1,0 +1,31 @@
+components:
+  - name: acme.org/sovereign/notes
+    version: "${VERSION}"
+    provider:
+      name: acme.org
+    resources:
+      # The application container image (built from source)
+      - name: image
+        type: ociImage
+        relation: local
+        version: "${VERSION}"
+        access:
+          type: ociArtifact
+          imageReference: acme.org/sovereign/notes:${VERSION}
+
+      # Helm chart for deployment
+      - name: helm-chart
+        type: helmChart
+        relation: local
+        input:
+          type: helm
+          path: ./deploy/chart
+
+      # ResourceGraphDefinition for kro deployment
+      - name: rgd
+        type: blob
+        relation: local
+        input:
+          type: file
+          path: ./deploy/rgd.yaml
+          mediaType: application/vnd.cncf.kro.resourcegraphdefinition.v1+yaml

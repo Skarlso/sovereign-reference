@@ -1,0 +1,27 @@
+## Example Credential Config for verifiers
+type: generic.config.ocm.software/v1
+configurations:
+- type: credentials.config.ocm.software
+  consumers:
+  - identity:
+      type: RSA/v1alpha1
+      algorithm: RSASSA-PSS
+      signature: default
+    credentials:
+    - type: Credentials/v1
+      properties:
+        public_key_pem: |
+          -----BEGIN PUBLIC KEY-----
+          MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAz+0wkT2Nqo2mwFLOPNtD
+          6ptVuhVRttKmGmss04IgRdsfqUn/rAEuu4uZaimykZ7LDvuVXIR9IkEaeUxqA62t
+          dwgySHwpkdlNQB/rIZXBk5jxKZyQkcWTygj+qdKDcarw5wQFITq8aIv8P1UaB/Z8
+          zGfZ+tu4Q7MLl2yeOXE+K5DJBHijELh9Y1RA8J3LSNrxLxG+zHNisaa9kzfbqceb
+          pgf/FaBxp3i4p5ZttKBMGNnQF7lUKEnybcadqIO1KEC8eXNq3N9A6f6IjMnOvoPI
+          AUaRH5ceybEWV/p9EJmzdzMJuNEhmE9J7tUK6JnIIhPirRrQBO0W66JZ471n5GwQ
+          E+Q7MZdVaS5+FqhvppDMuLujls70aM3pq9M7rUqpbLJTR/1lRKvaln8yp88Gxf4Q
+          ODBeiSeVI1kRYmQ0GYml9Ef7eXAtgxVOsB9dU7+8lgx65OIIHXl8HDDc1WhFK46F
+          wBYl/Swlo/RdEJRZtUwl73/t2IJFjT7dX61Wv30n/hqAy7yGL7Iqbbv8cRvg2WEP
+          O+qZG774oQSXpi9TTSQXOaM+muAGEcGWwEKrsg0Poc74GNkqzuTPTraYjdaV69Rx
+          pTRmtWiMdmg5Z5ytpe8QDuoK7SJ+/YmD10yvybOQ/SROXDIQPjGK4tH3QIS30+pu
+          2tc9CJtPcPweUHAcjQxyhqsCAwEAAQ==
+          -----END PUBLIC KEY-----

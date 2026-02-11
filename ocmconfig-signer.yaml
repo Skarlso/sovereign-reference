@@ -1,0 +1,64 @@
+type: generic.config.ocm.software/v1
+configurations:
+- type: credentials.config.ocm.software
+  consumers:
+  - identity:
+      type: RSA/v1alpha1
+      algorithm: RSASSA-PSS
+      signature: default
+    credentials:
+    - type: Credentials/v1
+      properties:
+        private_key_pem: |
+          -----BEGIN PRIVATE KEY-----
+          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
+          iU2obcXGGUUXn4ToXQExJ1Kp9BB8/y8=
+          -----END PRIVATE KEY-----

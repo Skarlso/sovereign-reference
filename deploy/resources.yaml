@@ -1,0 +1,113 @@
+# deploy/resources.yaml
+---
+# Notes Helm chart
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Resource
+metadata:
+  name: notes-chart
+  namespace: ocm-system
+spec:
+  interval: 10m
+  componentRef:
+    name: sovereign-notes
+    namespace: ocm-system
+  resource:
+    byReference:
+      resource:
+        name: helm-chart
+  additionalStatusFields:
+    registry: resource.access.imageReference.toOCI().registry
+    repository: resource.access.imageReference.toOCI().repository
+    tag: resource.access.imageReference.toOCI().tag
+---
+# Notes container image
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Resource
+metadata:
+  name: notes-image
+  namespace: ocm-system
+spec:
+  interval: 10m
+  componentRef:
+    name: sovereign-notes
+    namespace: ocm-system
+  resource:
+    byReference:
+      resource:
+        name: image
+  additionalStatusFields:
+    registry: resource.access.imageReference.toOCI().registry
+    repository: resource.access.imageReference.toOCI().repository
+    tag: resource.access.imageReference.toOCI().tag
+---
+# PostgreSQL Helm chart
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Resource
+metadata:
+  name: postgres-chart
+  namespace: ocm-system
+spec:
+  interval: 10m
+  componentRef:
+    name: sovereign-postgres
+    namespace: ocm-system
+  resource:
+    byReference:
+      resource:
+        name: helm-chart
+  additionalStatusFields:
+    registry: resource.access.imageReference.toOCI().registry
+    repository: resource.access.imageReference.toOCI().repository
+    tag: resource.access.imageReference.toOCI().tag
+---
+# PostgreSQL container image
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Resource
+metadata:
+  name: postgres-image
+  namespace: ocm-system
+spec:
+  interval: 10m
+  componentRef:
+    name: sovereign-postgres
+    namespace: ocm-system
+  resource:
+    byReference:
+      resource:
+        name: image
+  additionalStatusFields:
+    registry: resource.access.imageReference.toOCI().registry
+    repository: resource.access.imageReference.toOCI().repository
+    tag: resource.access.imageReference.toOCI().tag
+---
+# Notes RGD (ResourceGraphDefinition)
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Resource
+metadata:
+  name: notes-rgd
+  namespace: ocm-system
+spec:
+  interval: 10m
+  componentRef:
+    name: sovereign-notes
+    namespace: ocm-system
+  resource:
+    byReference:
+      resource:
+        name: rgd
+---
+# PostgreSQL RGD
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Resource
+metadata:
+  name: postgres-rgd
+  namespace: ocm-system
+spec:
+  interval: 10m
+  componentRef:
+    name: sovereign-postgres
+    namespace: ocm-system
+  resource:
+    byReference:
+      resource:
+        name: rgd

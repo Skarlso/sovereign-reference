@@ -1,0 +1,21 @@
+# deploy/deployers.yaml
+---
+# PostgreSQL deployer (deploys first)
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Deployer
+metadata:
+  name: postgres
+spec:
+  resourceRef:
+    name: postgres-rgd
+    namespace: ocm-system
+---
+# Notes deployer (depends on postgres via RGD)
+apiVersion: delivery.ocm.software/v1alpha1
+kind: Deployer
+metadata:
+  name: notes
+spec:
+  resourceRef:
+    name: notes-rgd
+    namespace: ocm-system
